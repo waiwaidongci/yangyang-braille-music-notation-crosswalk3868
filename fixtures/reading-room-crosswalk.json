@@ -1,0 +1,50 @@
+{
+  "edition": "intake-one",
+  "source": "North library localization sheets",
+  "entries": [
+    {
+      "id": "en-note-d",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "en",
+      "cells": "⠙",
+      "label": "staff D",
+      "music": "pitch-d",
+      "table": "North library teacher page 7"
+    },
+    {
+      "id": "es-note-d",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "es",
+      "cells": "⠙",
+      "label": "nota ré",
+      "music": "pitch-d",
+      "table": "Music circle table in Spanish"
+    },
+    {
+      "id": "es-note-e",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "es",
+      "cells": "⠙",
+      "label": "nota mi",
+      "music": "pitch-e",
+      "table": "Music circle table in Spanish"
+    },
+    {
+      "id": "blank-braille",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "es",
+      "cells": "⠀",
+      "label": "nota ré",
+      "music": "pitch-d",
+      "table": "Music circle table in Spanish"
+    }
+  ]
+}

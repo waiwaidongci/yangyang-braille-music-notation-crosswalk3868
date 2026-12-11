@@ -1,0 +1,250 @@
+[
+  {
+    "action": "stage-music-crosswalk",
+    "data": {
+      "edition": "intake-one",
+      "source": "North library localization sheets",
+      "entries": [
+        {
+          "id": "en-note-d",
+          "revision": 1,
+          "scope": "reading-room-score",
+          "context": "pitch",
+          "language": "en",
+          "cells": "⠙",
+          "label": "staff D",
+          "music": "pitch-d",
+          "table": "North library teacher page 7"
+        },
+        {
+          "id": "es-note-d",
+          "revision": 1,
+          "scope": "reading-room-score",
+          "context": "pitch",
+          "language": "es",
+          "cells": "⠙",
+          "label": "nota ré",
+          "music": "pitch-d",
+          "table": "Music circle table in Spanish"
+        },
+        {
+          "id": "es-note-e",
+          "revision": 1,
+          "scope": "reading-room-score",
+          "context": "pitch",
+          "language": "es",
+          "cells": "⠙",
+          "label": "nota mi",
+          "music": "pitch-e",
+          "table": "Music circle table in Spanish"
+        },
+        {
+          "id": "blank-braille",
+          "revision": 1,
+          "scope": "reading-room-score",
+          "context": "pitch",
+          "language": "es",
+          "cells": "⠀",
+          "label": "nota ré",
+          "music": "pitch-d",
+          "table": "Music circle table in Spanish"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 3,
+      "rejected": 1
+    }
+  },
+  {
+    "action": "source-rejections",
+    "data": {
+      "edition": "intake-one"
+    },
+    "expect": {
+      "rejected": 1
+    }
+  },
+  {
+    "action": "publish-music-notation",
+    "data": {
+      "edition": "intake-one",
+      "expected_generation": 0
+    },
+    "expect": {
+      "generation": 1,
+      "applied": 3
+    }
+  },
+  {
+    "action": "trace-braille-music-symbol",
+    "data": {
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "source_language": "en",
+      "target_language": "es",
+      "cells": "⠙"
+    },
+    "expect": {
+      "outcome": "notation_round_trip_loss",
+      "scope": "reading-room-score",
+      "generation": 1
+    }
+  },
+  {
+    "action": "check-notation-round-trips",
+    "data": {
+      "scope": "reading-room-score"
+    },
+    "expect": {
+      "status": "degraded",
+      "violations": 1,
+      "generation": 1
+    }
+  },
+  {
+    "action": "record-score-symbol-trace",
+    "data": {
+      "trace": "desk-reference",
+      "query": {
+        "scope": "reading-room-score",
+        "context": "pitch",
+        "source_language": "en",
+        "target_language": "es",
+        "cells": "⠙"
+      }
+    },
+    "expect": {
+      "outcome": "notation_round_trip_loss"
+    }
+  },
+  {
+    "action": "open-repair-case",
+    "data": {
+      "case": "source-correction",
+      "owner": "records-editor",
+      "report": 1,
+      "note": "Compare the conflicting interval against its source sheet"
+    },
+    "expect": {
+      "created": true
+    }
+  },
+  {
+    "action": "resolve-repair-case",
+    "data": {
+      "case": "source-correction",
+      "report": 1,
+      "resolution": "Awaiting revision"
+    },
+    "error": 409
+  },
+  {
+    "action": "stage-music-crosswalk",
+    "data": {
+      "edition": "intake-two",
+      "source": "North library localization sheets correction",
+      "entries": [
+        {
+          "id": "es-note-e",
+          "revision": 2,
+          "scope": "reading-room-score",
+          "context": "pitch",
+          "language": "es",
+          "cells": "⠑",
+          "label": "nota mi",
+          "music": "pitch-e",
+          "table": "Music circle table in Spanish"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 1,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "preview-source-correction",
+    "data": {
+      "edition": "intake-two",
+      "scope": "reading-room-score"
+    },
+    "expect": {
+      "cleared_locations": [
+        "es/pitch/cells/⠙"
+      ]
+    }
+  },
+  {
+    "action": "publish-music-notation",
+    "data": {
+      "edition": "intake-two",
+      "expected_generation": 1
+    },
+    "expect": {
+      "generation": 2,
+      "applied": 1
+    }
+  },
+  {
+    "action": "check-notation-round-trips",
+    "data": {
+      "scope": "reading-room-score"
+    },
+    "expect": {
+      "status": "clear",
+      "violations": 0,
+      "generation": 2
+    }
+  },
+  {
+    "action": "trace-braille-music-symbol",
+    "data": {
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "source_language": "en",
+      "target_language": "es",
+      "cells": "⠙"
+    },
+    "expect": {
+      "outcome": "musical_symbol_resolved",
+      "scope": "reading-room-score",
+      "generation": 2
+    }
+  },
+  {
+    "action": "replay-reading-trace",
+    "data": {
+      "trace": "desk-reference"
+    },
+    "expect": {
+      "changed": true,
+      "outcome": "musical_symbol_resolved"
+    }
+  },
+  {
+    "action": "resolve-repair-case",
+    "data": {
+      "case": "source-correction",
+      "report": 2,
+      "resolution": "New source clears the reported window"
+    },
+    "expect": {
+      "status": "resolved",
+      "report": 2
+    }
+  },
+  {
+    "action": "review-reading-trace",
+    "data": {
+      "trace": "desk-reference",
+      "expected_generation": 2,
+      "examiner": "records-editor",
+      "note": "The latest state was compared with the amended sheet",
+      "report": 2
+    },
+    "expect": {
+      "review_sequence": 1
+    }
+  }
+]

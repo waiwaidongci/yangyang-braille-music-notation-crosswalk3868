@@ -1,0 +1,207 @@
+@base = http://127.0.0.1:20002
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-music-crosswalk
+Content-Type: application/json
+
+{
+  "edition": "intake-one",
+  "source": "North library localization sheets",
+  "entries": [
+    {
+      "id": "en-note-d",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "en",
+      "cells": "⠙",
+      "label": "staff D",
+      "music": "pitch-d",
+      "table": "North library teacher page 7"
+    },
+    {
+      "id": "es-note-d",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "es",
+      "cells": "⠙",
+      "label": "nota ré",
+      "music": "pitch-d",
+      "table": "Music circle table in Spanish"
+    },
+    {
+      "id": "es-note-e",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "es",
+      "cells": "⠙",
+      "label": "nota mi",
+      "music": "pitch-e",
+      "table": "Music circle table in Spanish"
+    },
+    {
+      "id": "blank-braille",
+      "revision": 1,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "es",
+      "cells": "⠀",
+      "label": "nota ré",
+      "music": "pitch-d",
+      "table": "Music circle table in Spanish"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/source-rejections
+Content-Type: application/json
+
+{
+  "edition": "intake-one"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/publish-music-notation
+Content-Type: application/json
+
+{
+  "edition": "intake-one",
+  "expected_generation": 0
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/trace-braille-music-symbol
+Content-Type: application/json
+
+{
+  "scope": "reading-room-score",
+  "context": "pitch",
+  "source_language": "en",
+  "target_language": "es",
+  "cells": "⠙"
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/check-notation-round-trips
+Content-Type: application/json
+
+{
+  "scope": "reading-room-score"
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/record-score-symbol-trace
+Content-Type: application/json
+
+{
+  "trace": "desk-reference",
+  "query": {
+    "scope": "reading-room-score",
+    "context": "pitch",
+    "source_language": "en",
+    "target_language": "es",
+    "cells": "⠙"
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/open-repair-case
+Content-Type: application/json
+
+{
+  "case": "source-correction",
+  "owner": "records-editor",
+  "report": 1,
+  "note": "Compare the conflicting interval against its source sheet"
+}
+
+###
+
+# 8. Expected HTTP 409
+POST {{base}}/v1/actions/resolve-repair-case
+Content-Type: application/json
+
+{
+  "case": "source-correction",
+  "report": 1,
+  "resolution": "Awaiting revision"
+}
+
+###
+
+# 9. Expected HTTP 200
+POST {{base}}/v1/actions/stage-music-crosswalk
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "source": "North library localization sheets correction",
+  "entries": [
+    {
+      "id": "es-note-e",
+      "revision": 2,
+      "scope": "reading-room-score",
+      "context": "pitch",
+      "language": "es",
+      "cells": "⠑",
+      "label": "nota mi",
+      "music": "pitch-e",
+      "table": "Music circle table in Spanish"
+    }
+  ]
+}
+
+###
+
+# 10. Expected HTTP 200
+POST {{base}}/v1/actions/preview-source-correction
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "scope": "reading-room-score"
+}
+
+###
+
+# 11. Expected HTTP 200
+POST {{base}}/v1/actions/publish-music-notation
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "expected_generation": 1
+}
+
+###
+
+# 12. Expected HTTP 200
+POST {{base}}/v1/actions/check-notation-round-trips
+Content-Type: application/json
+
+{
+  "scope": "reading-room-score"
+}
