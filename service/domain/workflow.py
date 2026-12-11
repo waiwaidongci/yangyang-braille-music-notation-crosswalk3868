@@ -1,5 +1,5 @@
 """Expose publication, integrity checking, and contextual reading-room actions."""
-from . import intake, locator, projection, semantics, verify
+from . import intake, locator, projection, semantics, verify, lottery
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     projection.setup(db)
     verify.setup(db)
     locator.setup(db)
+    lottery.setup(db)
 
 
 ACTIONS = {
@@ -37,6 +38,7 @@ ACTIONS = {
     'open-repair-case': verify.open_case,
     'resolve-repair-case': verify.finish_case,
     'track-recurring-findings': verify.recurring_issues,
+    **lottery.ACTIONS,
 }
 
 REPLAY_ACTIONS = set()

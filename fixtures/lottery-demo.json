@@ -1,0 +1,236 @@
+[
+  {
+    "action": "configure-lottery-cylinder",
+    "data": {
+      "cylinder": "lottery-demo-ew",
+      "score_set": "lottery-demo-score-set",
+      "version": "v1",
+      "receipts": [
+        {"id": "e1", "cabinet": "east"},
+        {"id": "e2", "cabinet": "east"},
+        {"id": "w1", "cabinet": "west"},
+        {"id": "w2", "cabinet": "west"}
+      ],
+      "ticket_count": 4,
+      "slots_per_ticket": 2,
+      "books": [
+        {"name": "east-old-book", "receipts": ["e1", "e2"]},
+        {"name": "west-old-book", "receipts": ["w1", "w2"]}
+      ],
+      "miss_limit": 1,
+      "cross_limit": 2,
+      "readings": {
+        "e1": {"verdict": "error", "position": "measure-1", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "e2": {"verdict": "correct", "position": "measure-2", "meaning": "E pitch", "translation": "mi", "braille": "⠑"},
+        "w1": {"verdict": "correct", "position": "measure-3", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "w2": {"verdict": "error", "position": "measure-4", "meaning": "E pitch", "translation": "mi", "braille": "⠑"}
+      }
+    },
+    "expect": {
+      "created": true,
+      "ticket_count": 4,
+      "cross_count": 2,
+      "worst_miss": 1,
+      "book_miss_counts": {"east-old-book": 1, "west-old-book": 1}
+    }
+  },
+  {
+    "action": "read-lottery-cylinder",
+    "data": {"cylinder": "lottery-demo-ew"},
+    "expect": {
+      "cylinder": "lottery-demo-ew",
+      "receipt_count": 4
+    }
+  },
+  {
+    "action": "read-lottery-ticket",
+    "data": {"cylinder": "lottery-demo-ew", "ticket": 1},
+    "expect": {
+      "ticket_no": 1,
+      "receipts": ["e1", "e2"],
+      "cross_cabinet": false,
+      "cabinet_count": 1
+    }
+  },
+  {
+    "action": "draw-lottery-ticket",
+    "data": {"cylinder": "lottery-demo-ew", "operator": "demo-clerk"},
+    "expect": {
+      "cylinder": "lottery-demo-ew",
+      "probability": 0.25,
+      "equal_chance": true
+    }
+  },
+  {
+    "action": "submit-review-return",
+    "data": {
+      "return_id": "lottery-demo-ret-e1",
+      "cylinder": "lottery-demo-ew",
+      "ticket": 1,
+      "receipt": "e1",
+      "verdict": "error",
+      "examiner": "demo-checker-a",
+      "reading": {"verdict": "error", "position": "measure-1", "meaning": "D pitch", "translation": "re", "braille": "⠙"}
+    },
+    "expect": {
+      "accepted": true,
+      "duplicated": false,
+      "ticket_no": 1,
+      "receipt": "e1",
+      "complete": false,
+      "wrong_count": null
+    }
+  },
+  {
+    "action": "submit-review-return",
+    "data": {
+      "return_id": "lottery-demo-ret-e2",
+      "cylinder": "lottery-demo-ew",
+      "ticket": 1,
+      "receipt": "e2",
+      "verdict": "correct",
+      "examiner": "demo-checker-a",
+      "reading": {"verdict": "correct", "position": "measure-2", "meaning": "E pitch", "translation": "mi", "braille": "⠑"}
+    },
+    "expect": {
+      "accepted": true,
+      "duplicated": false,
+      "complete": true,
+      "wrong_count": 1,
+      "wrong_receipts": ["e1"]
+    }
+  },
+  {
+    "action": "submit-review-return",
+    "data": {
+      "return_id": "lottery-demo-ret-e1",
+      "cylinder": "lottery-demo-ew",
+      "ticket": 1,
+      "receipt": "e1",
+      "verdict": "error",
+      "examiner": "demo-checker-b",
+      "reading": {"verdict": "error", "position": "measure-1", "meaning": "D pitch", "translation": "re", "braille": "⠙"}
+    },
+    "expect": {
+      "accepted": true,
+      "duplicated": true,
+      "complete": true,
+      "wrong_count": 1
+    }
+  },
+  {
+    "action": "submit-review-return",
+    "data": {
+      "return_id": "lottery-demo-ret-e1",
+      "cylinder": "lottery-demo-ew",
+      "ticket": 1,
+      "receipt": "e1",
+      "verdict": "correct",
+      "reading": {"verdict": "correct", "position": "measure-1", "meaning": "D pitch", "translation": "re", "braille": "⠙"}
+    },
+    "error": 409
+  },
+  {
+    "action": "read-lottery-error-book",
+    "data": {"cylinder": "lottery-demo-ew", "book": "east-old-book"},
+    "expect": {
+      "book": "east-old-book",
+      "miss_count": 1,
+      "within_limit": true,
+      "missed_ticket_numbers": [4]
+    }
+  },
+  {
+    "action": "publish-lottery-score-version",
+    "data": {
+      "score_set": "lottery-demo-score-set",
+      "version": "v2",
+      "readings": {
+        "e1": {"verdict": "error", "position": "measure-1", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "e2": {"verdict": "correct", "position": "measure-2", "meaning": "E pitch", "translation": "mi", "braille": "⠑"},
+        "w1": {"verdict": "correct", "position": "measure-3", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "w2": {"verdict": "error", "position": "measure-4", "meaning": "E pitch", "translation": "mi", "braille": "⠑"}
+      }
+    },
+    "expect": {"version": "v2", "generation": 2, "current_version": "v2"}
+  },
+  {
+    "action": "publish-lottery-score-version",
+    "data": {
+      "score_set": "lottery-demo-score-set",
+      "version": "v3",
+      "readings": {
+        "e1": {"verdict": "error", "position": "measure-1-revised", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "e2": {"verdict": "correct", "position": "measure-2", "meaning": "E pitch", "translation": "mi", "braille": "⠑"},
+        "w1": {"verdict": "correct", "position": "measure-3", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "w2": {"verdict": "error", "position": "measure-4", "meaning": "E pitch", "translation": "mi", "braille": "⠑"}
+      }
+    },
+    "expect": {"version": "v3", "generation": 3}
+  },
+  {
+    "action": "publish-lottery-score-version",
+    "data": {
+      "score_set": "lottery-demo-score-set",
+      "version": "v4",
+      "readings": {
+        "e1": {"verdict": "error", "position": "measure-1", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "e2": {"verdict": "correct", "position": "measure-2", "meaning": "E pitch", "translation": "mi", "braille": "⠑"},
+        "w1": {"verdict": "correct", "position": "measure-3", "meaning": "D pitch", "translation": "re", "braille": "⠙"},
+        "w2": {"verdict": "error", "position": "measure-4", "meaning": "E pitch", "translation": "mi", "braille": "⠑"}
+      }
+    },
+    "expect": {"version": "v4", "generation": 4, "current_version": "v4"}
+  },
+  {
+    "action": "pending-review-queue",
+    "data": {"score_set": "lottery-demo-score-set"},
+    "expect": {
+      "current_version": "v4",
+      "current_generation": 4,
+      "total": 4,
+      "counts": {"pending": 3, "credited_lottery": 1, "reviewed_manual": 0}
+    }
+  },
+  {
+    "action": "record-manual-review",
+    "data": {
+      "score_set": "lottery-demo-score-set",
+      "receipt": "e1",
+      "examiner": "demo-curator",
+      "verdict": "error",
+      "version": "v4",
+      "note": "Current edition checked against the original score"
+    },
+    "expect": {"created": true, "status": "reviewed_manual", "generation": 4}
+  },
+  {
+    "action": "pending-review-queue",
+    "data": {"score_set": "lottery-demo-score-set"},
+    "expect": {
+      "counts": {"pending": 2, "credited_lottery": 1, "reviewed_manual": 1}
+    }
+  },
+  {
+    "action": "configure-lottery-cylinder",
+    "data": {
+      "cylinder": "lottery-demo-impossible",
+      "score_set": "lottery-demo-score-set",
+      "receipts": [
+        {"id": "e1", "cabinet": "east"},
+        {"id": "e2", "cabinet": "east"},
+        {"id": "w1", "cabinet": "west"},
+        {"id": "w2", "cabinet": "west"}
+      ],
+      "ticket_count": 4,
+      "slots_per_ticket": 2,
+      "books": [
+        {"name": "east-old-book", "receipts": ["e1", "e2"]},
+        {"name": "west-old-book", "receipts": ["w1", "w2"]}
+      ],
+      "miss_limit": 0,
+      "cross_limit": 0
+    },
+    "error": 409
+  }
+]

@@ -15,6 +15,13 @@ python3 -m service inspect-snapshot state/demo-backup.sqlite3
 python3 -m service --db state/live.sqlite3 serve
 ```
 
+抽签查谱（待复核入口的配签、抽签、回条、换版抵核与队列）有独立端到端夹具：
+
+```sh
+python3 -m service --db state/lottery-demo.sqlite3 demo --scenario fixtures/lottery-demo.json
+python3 -m service actions | python3 -m json.tool | grep lottery
+```
+
 使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
 
 ## 容器运行
@@ -48,6 +55,7 @@ service/             业务服务包
     semantics.py       Resolve Braille music token crosswalks without losing notation context.
     verify.py          Compute coverage checks from the durable read model and compare successive reports.
     workflow.py        Expose publication, integrity checking, and contextual reading-room actions.
+    lottery.py         抽签查谱：等占用配签优化、两道限额、抽签、回条去重、换版读法抵核与待复核队列。
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
 docs/                API、运维与业务操作步骤
@@ -62,5 +70,6 @@ Makefile             test、demo 和 run 快捷命令
 ## 操作资料
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
+- [抽签查谱 HTTP 示例](examples/lottery.http)
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)

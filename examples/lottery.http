@@ -1,0 +1,133 @@
+@base = http://127.0.0.1:8080
+
+# 抽签查谱示例：东西两柜各两张凭条，两本旧错册各标同柜两张，
+# 四支签各取两张；馆长每本最多容忍 1 支漏签，跑柜员最多允许 2 支跨柜签。
+
+### 1. 配签（返回服务选定的较省配法与帕累托前沿）
+POST {{base}}/v1/actions/configure-lottery-cylinder
+Content-Type: application/json
+
+{
+  "cylinder": "lottery-east-west",
+  "score_set": "reading-room-score-set",
+  "version": "v1",
+  "receipts": [
+    {"id": "east-1", "cabinet": "east-cabinet"},
+    {"id": "east-2", "cabinet": "east-cabinet"},
+    {"id": "west-1", "cabinet": "west-cabinet"},
+    {"id": "west-2", "cabinet": "west-cabinet"}
+  ],
+  "ticket_count": 4,
+  "slots_per_ticket": 2,
+  "books": [
+    {"name": "east-old-mistake-book", "receipts": ["east-1", "east-2"]},
+    {"name": "west-old-mistake-book", "receipts": ["west-1", "west-2"]}
+  ],
+  "miss_limit": 1,
+  "cross_limit": 2
+}
+
+### 2. 凭筒号回读每支签上的凭条和柜子
+POST {{base}}/v1/actions/read-lottery-cylinder
+Content-Type: application/json
+
+{"cylinder": "lottery-east-west"}
+
+### 3. 回读某一支签
+POST {{base}}/v1/actions/read-lottery-ticket
+Content-Type: application/json
+
+{"cylinder": "lottery-east-west", "ticket": 1}
+
+### 4. 凭册名复查漏检签号
+POST {{base}}/v1/actions/read-lottery-error-book
+Content-Type: application/json
+
+{"cylinder": "lottery-east-west", "book": "east-old-mistake-book"}
+
+### 5. 等概率抽定一个签号
+POST {{base}}/v1/actions/draw-lottery-ticket
+Content-Type: application/json
+
+{"cylinder": "lottery-east-west", "operator": "clerk-a"}
+
+### 6. 逐张核原谱，交有错/无错回条（return_id 是回条业务去重键）
+POST {{base}}/v1/actions/submit-review-return
+Content-Type: application/json
+
+{
+  "return_id": "return-round-1-east-1",
+  "cylinder": "lottery-east-west",
+  "draw_id": "<draw_id from step 5>",
+  "ticket": 1,
+  "receipt": "east-1",
+  "verdict": "error",
+  "examiner": "checker-a",
+  "reading": {
+    "verdict": "error",
+    "position": "measure 12",
+    "meaning": "D pitch",
+    "translation": "re",
+    "braille": "⠙"
+  }
+}
+
+### 7. 同签其余位置交齐后，读本轮报数（wrong_count 此时才非 null）
+POST {{base}}/v1/actions/read-lottery-draw
+Content-Type: application/json
+
+{"draw_id": "<draw_id from step 5>"}
+
+### 8. 换版登记（读法五元组一致才抵现版复核；中间变过即留在待查）
+POST {{base}}/v1/actions/publish-lottery-score-version
+Content-Type: application/json
+
+{
+  "score_set": "reading-room-score-set",
+  "version": "v2",
+  "readings": [
+    {"receipt": "east-1", "verdict": "error", "position": "measure 12", "meaning": "D pitch", "translation": "re", "braille": "⠙"}
+  ]
+}
+
+### 9. 现版待复核队列
+POST {{base}}/v1/actions/pending-review-queue
+Content-Type: application/json
+
+{"score_set": "reading-room-score-set"}
+
+### 10. 已有的现版人工复核照常有效
+POST {{base}}/v1/actions/record-manual-review
+Content-Type: application/json
+
+{
+  "score_set": "reading-room-score-set",
+  "receipt": "east-1",
+  "examiner": "curator",
+  "version": "v2",
+  "verdict": "error",
+  "note": "Compared with the original score"
+}
+
+### 11. 两道限额配不出签时返回 409 lottery_allocation_infeasible
+POST {{base}}/v1/actions/configure-lottery-cylinder
+Content-Type: application/json
+
+{
+  "cylinder": "impossible",
+  "score_set": "reading-room-score-set",
+  "receipts": [
+    {"id": "east-1", "cabinet": "east-cabinet"},
+    {"id": "east-2", "cabinet": "east-cabinet"},
+    {"id": "west-1", "cabinet": "west-cabinet"},
+    {"id": "west-2", "cabinet": "west-cabinet"}
+  ],
+  "ticket_count": 4,
+  "slots_per_ticket": 2,
+  "books": [
+    {"name": "east-old-mistake-book", "receipts": ["east-1", "east-2"]},
+    {"name": "west-old-mistake-book", "receipts": ["west-1", "west-2"]}
+  ],
+  "miss_limit": 0,
+  "cross_limit": 0
+}
